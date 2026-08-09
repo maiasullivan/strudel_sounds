@@ -1,0 +1,24 @@
+// Just feeling inspired after seeing her LIVE
+
+setcpm(190/4)
+
+$: n(irand(10).add("<0 0 5 0>")).scale("c#3:minor:pentatonic").seg(8).s("supersaw")
+    .lpf(slider(4200, 300, 4200).slow(4)).lpq(6)
+    .delay(.4).delaytime(.1875).delayfeedback(.45)
+    .gain(.65)
+
+$:  s("bd*4").bank("RolandTR909").shape(.4).gain(1.1)
+
+$:  s("~ cp ~ cp").bank("RolandTR909").room(.25).gain(.8)
+
+$:  note("[~ cs1]*4").s("sawtooth")
+    .lpf(280).shape(slider(0.4992,0.1,0.9)).release(.05).gain(.9)
+
+$: s("hh*8").bank("RolandTR909")
+    .sometimesBy(.2, ply(2))
+    .every(4, rev)
+    .gain(saw.range(.35, .8).fast(4))
+
+$: s("[~ oh]*4").bank("RolandTR909").gain("<.4 .4 .5 .6>")
+
+// ...did I mention I saw her LIVE???
