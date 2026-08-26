@@ -1,0 +1,29 @@
+// Groovy beat with a bit of grrrr
+
+$: n(irand(8).add("<0 0 0 5>")).scale("c#3:minor:pentatonic").seg(8).s("supersaw")
+   .lpf(slider(1200,300,1200)).lpq(6)
+   .delay(0.4).delaytime(.18).delayfeedback(.4)
+   .pianoroll()
+
+$: s("[~ oh]*4").bank("RolandTR909").gain("<.4 .4 .5 .6>")
+
+n(irand(8)).scale("c3:minor:pentatonic").seg(8).s("supersaw")
+
+$: n(irand(10).add("<0 0 5 0>")).scale("c#3:minor:pentatonic").seg(8).s("supersaw")
+    .lpf(slider(300, 300, 4200).slow(4)).lpq(6)
+    .delay(.4).delaytime(.1875).delayfeedback(.45)
+    .gain(.65)
+._pianoroll()
+
+$:  s("bd*4").bank("RolandTR909").shape(.4).gain(1.1)
+
+$:  s("~ cp ~ cp").bank("RolandTR909").room(.25).gain(.8)
+
+$:  note("[~ cs1]").fast(4).s("sawtooth")
+    .lpf(280).shape(".4 .4 .4 .99").release(.05).gain(.5)
+    ._scope
+
+
+$: note("[- cs1]").fast(4).s("sawtooth")
+  .lpf(300).shape(slider(0.2, 0.2, 0.9)).release(0.05).gain(.5)
+  ._scope()

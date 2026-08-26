@@ -1,0 +1,8 @@
+// Inspired by DJ_DAVE sets
+setcpm(32)
+
+$: n(irand(8)).scale("e3:minor:pentatonic").seg(4).s("square").lpf(slider(2000,4,4000)).delay(0.2).decay(0.1)
+
+$: note("e1").seg(4).s("square").lpf(500).transpose("[0, 12]").gain(0.2)
+
+$: s("bd").bank("korgkr55").seg(4).postgain(2)
