@@ -1,0 +1,83 @@
+setcps(140/60/4)
+// by holisticc___
+
+const vox = (pat) => note(pat)
+  .sound("supersaw")
+  .vib(5)
+  .vibmod(0.08)
+  .gain(0.8)
+  .lpf(2200).lpenv(4).lpdecay(0.1) 
+  .room(0.4)
+
+const synth = (pat) => note(pat)
+  .sound("saw")
+  .unison(5)
+  .spread(0.6)
+  .detune(0.15)
+  .attack(0.01)
+  .release(0.3)
+  .gain(0.32)
+  .pan(rand.range(0.3, 0.7))
+  .lpf(1800)
+  .room(0.4)
+
+
+pad: chord("<Gb Db Abm Abm>")
+  .voicing()
+  .sound("supersaw")
+  .unison(5)
+  .spread(0.6)
+  .detune(0.12)
+  .attack(0.06)
+  .release(0.5)
+  .gain(0.4)
+  .lpf(slider(771.75,650,900))
+  .room(0.25)
+  .color("#0F19f4")
+  .punchcard()
+
+const A    = "[as3@3 as3@3 as3@2 cs4@2 ds4@4 ~@2]"
+const LEAP = "[as3@3 as3@3 as3@2 fs4@4 ds4@2 cs4@2]"
+const LIFT = "[cs4 ds4@2 fs4 fs4@2 ds4@2 cs4@2 as3@2 cs4 ds4 <cs4 fs4> ds4]"
+const LAND = "[~@2 as3@4 gs3@8 ~@2]"
+const HOOK = cat(A, A, cat(LEAP, LIFT), LAND)
+const THIRD_UP = { gs3: 'b4', as3: 'cs5', cs4: 'f5', ds4: 'fs5', fs4: 'as5' }
+const KICK = "<[0,4?,6?,10?,12] [2,14?]>"  
+
+
+_hook: stack(
+  vox(HOOK),
+  synth(HOOK.fmap((n) => THIRD_UP[n])),
+)
+
+_tops: stack(
+  s("cp*4").speed(rand.range(0.97, 1.03)).delay(0.2),//.beat("[2?,4,12?,14?0.3]", 16).gain(0.7),
+  s("[hh ~]*8").gain(rand.range(0.4, 0.75)).pan(rand.range(0.35, 0.65)).delay(0.2),
+)
+  .bank("RolandTR909")
+  .room(0.25)
+
+_drop: stack(
+  s("bd*4").bank("RolandTR909"),//.beat(KICK, 16),
+  note("<[fs2@2 fs2@5 fs2@4 ~ ds2@2 ds2@2] [~@2 cs2@2 cs2@5 ~ b1@6] [~@2 b1@5 ~@3 gs1@6] [~@2 gs1@11 ~@3]>")
+    .sound("sawtooth")
+    .attack(0.005)
+    .decay(0.3)
+    .sustain(0.44)
+    .release(0.1)
+    .gain(1.0)
+    .lpf(200),
+  n(irand(8)).struct("x*<8 16>")
+    .scale("eb4:minor:pentatonic")
+    .sound("triangle")
+    .degradeBy(0.3)
+    .gain("[0.15 0.35]*4")
+    .lpf(1000)
+    .room(1)
+)
+
+_breakdown: stack(
+  vox("<[as3@3 as3@3 as3@2 ~@8] ~>"),
+  synth("<[as3@3 as3@3 as3@2 ~@8] ~>".fmap((n) => THIRD_UP[n])),
+  synth("[fs5|as5|ds6|cs5]*16?0.8"),
+)
