@@ -1,5 +1,5 @@
 setcps(140/60/4)
-// by holisticc___
+// by holisticc___ aka Maia Sullivan
 
 const vox = (pat) => note(pat)
   .sound("supersaw")
