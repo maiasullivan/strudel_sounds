@@ -1,4 +1,4 @@
-setcps(150/60/4)
+setcps(152/60/4)
 // Starchitect (1tbsp) · by holisticc___
 
 const vox = (pat) => note(pat)
@@ -23,7 +23,7 @@ const synth = (pat) => note(pat)
   .room(0.4)
 
 
-pad: chord("<Ebm Bb Fm Bb>")   // intro & break: "<Ebm Bbm Fm Ebm>"
+pad: chord("<Ebm Bb Fm Bb>")   
   .voicing()
   .sound("supersaw")
   .unison(5)
@@ -32,51 +32,73 @@ pad: chord("<Ebm Bb Fm Bb>")   // intro & break: "<Ebm Bbm Fm Ebm>"
   .attack(0.06)
   .release(0.5)
   .gain(0.3)
-  .lpf(slider(884.45, 150, 2000))   // the song sweeps this a lot
+  .lpf(slider(1585.25, 150, 2000))  
   .room(0.25)
+  .orbit(2)                   
   .color("#4016A0")
   .punchcard()
 
-const A  = "[~ c5 c5@3 c5 c5@3 c5 c5@2 c5 c5 c5@2]"      // over Ebm
-const B  = "[~@2 as4@2 as4 as4@2 as4 ~@2 f4@3 f4 ~@2]"    // over Bb
+const A  = "[~ c5 c5@3 c5 c5@3 c5 c5@2 c5 c5 c5@2]"     
+const B  = "[~@2 as4@2 as4 as4@2 as4 ~@2 f4@3 f4 ~@2]"   
 const B2 = "[as4@2 as4@3 as4@5 f4@3 f4@3]"
 const HOOK = cat(A, B, silence, B2)
-const THIRD_UP = { c5: 'ds5', as4: 'cs5', f4: 'gs4' }       // a 3rd above, in Eb minor
+const THIRD_UP = { c5: 'ds5', as4: 'cs5', f4: 'gs4' }     
 
 
 hook: stack(
-  vox(HOOK),
+  //vox(HOOK),
   synth(HOOK.fmap((n) => THIRD_UP[n])),
 )
 
 tops: stack(
-  s("sd").beat("[0,2?,6,8,10,12?,14?]", 16).speed(rand.range(0.97, 1.03).gain(0.5)),
+  s("sd").beat("[0,2?,6,8,10,12?,14?]", 16).speed(rand.range(0.97, 1.03)).gain(0.5),
   s("hh").beat("[0,2?,6,8?,9?,10,12?,14?]", 16).gain(rand.range(0.4, 0.75)).pan(rand.range(0.35, 0.65)).delay(0.2),
+  s("[~ cp]*2").gain(slider(1, 0, 1)),                                      // DANCE: claps on 2 & 4
+  s("[~ oh]*4").gain(slider(0.8, 0, 0.8)),                                    // DANCE: off-beat open hats
+  s("hh*16").gain(slider(0.5, 0, 0.5)).pan(rand.range(0.2, 0.8)),            // DANCE: 16th hats for drive
 )
-  .bank("RolandCompuRhythm8000")
+  .bank("RolandCompurhythm8000")
   .room(0.25)
 
 drop: stack(
-  s("bd").beat("[0,6?,8,12?]", 16).bank("RolandTR909"),
+  s("bd").beat("[0,6?,8,12?]", 16).bank("RolandTR909")
+    .duckorbit(2).duckattack(0.2).duckdepth(slider(1, 0, 1)),               // DANCE: pump the pad + bass
+  s("bd*4").bank("RolandTR909").gain(slider(1, 0, 1)),                    // DANCE: four-on-the-floor on top
   note("<ds2 as1 f2 as1>")
-    .struct("[x@3 x@3 x@3 ~ x@3 ~@3]")
+    .struct("[x@3 x@3 x@3 ~ x@3 ~@3]")   // DANCE: "[~ x]*4" = off-beat house bass, "x*8" = driving 8ths
     .sound("sine")
     .attack(0.01)
     .release(0.15)
-    .gain(0.9),
+    .gain(0.9)
+    .orbit(2),
   n(irand(7)).struct("x*16?0.6")
     .scale("eb4:minor:pentatonic")
     .sound("triangle")
-    .spread(0.9)
-    .detune(0.15)
     .decay(0.15)
+    // .attack(0.1)
     .sustain(0.2)
-    .gain(0.55)
-    .lpf(slider(1967.2, 150, 4000))   // close it for the filtered sections
-    .room(0.4),
+    .gain(0.45)
+    .lpf(slider(150, 150, 4000))   // inverse with pad
+    .room(0.4)
+    //.hush()
+  ,
 )
 
 _breakdown: stack(
   vox("<[~ c5 c5@3 c5 c5@3 ~@7] ~>"),
   synth("[ds5|fs5|as5|cs6]*16?0.85"),
 )
+
+// DANCE BREAKDOWN: mute hook/tops/drop, keep pad, unmute this. 4-bar loop:
+// a snare roll builds over the 4 bars; pull the slider up for a riser into the drop.
+_dancebreak: stack(
+  stack(
+    s("bd*4"),
+    s("[~ cp]*2"),
+    s("[~ oh]*4").gain(0.6),
+    s("hh*16").gain(rand.range(0.2, 0.5)),
+    s("sd*16").gain("<0.2 0.4 0.6 0.8>"),   // roll: 4ths → 8ths → 16ths
+  ).bank("RolandCompurhythm8000"),                 // bank only on drums (it would rename the bass's "sine")
+  note("<ds2 as1 f2 as1>").struct("[~ x]*4").sound("sine").gain(0.9),
+)
+  .hpf(slider(20, 20, 800))   // riser
